@@ -124,57 +124,78 @@ function add(text,type){
  chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
 }
 
+let aviosAudio = null;
+
 function speak(text) {
-  if (!window.speechSynthesis) return;
+  if (!text) return;
 
-  speechSynthesis.cancel();
-
-  const u = new SpeechSynthesisUtterance(text);
-  const voices = speechSynthesis.getVoices();
-
-  const isBengali = /[\u0980-\u09FF]/.test(text);
-  const isHindi = /[\u0900-\u097F]/.test(text);
-
-  let voice;
-
-  if (isBengali) {
-    voice = voices.find(v => /^bn-IN/i.test(v.lang))
-         || voices.find(v => /^bn/i.test(v.lang));
-  } else if (isHindi) {
-    voice = voices.find(v => /^hi-IN/i.test(v.lang));
-  } else {
-    voice = voices.find(v =>
-      /en-IN/i.test(v.lang) &&
-      /male|rishi|aarav|david|mark/i.test(v.name)
-    ) || voices.find(v => /en-IN/i.test(v.lang))
-      || voices.find(v => /en-US/i.test(v.lang));
+  if (aviosAudio) {
+    aviosAudio.pause();
+    aviosAudio = null;
   }
 
-  if (voice) u.voice = voice;
+  const callback = "aviosVoice" + Date.now();
 
-  u.lang = isBengali ? "bn-IN" : isHindi ? "hi-IN" : "en-IN";
+  document.getElementById("status").textContent =
+    "● AVIOS GENERATING VOICE";
 
-  // AVIOS CINEMATIC DEEP VOICE
-  u.pitch = 0.65;
-  u.rate = 0.82;
-  u.volume = 1.0;
+  let finished = false;
+  const script = document.createElement("script");
 
-  u.onstart = () => {
+  window[callback] = data => {
+    if (finished) return;
+    finished = true;
+
+    delete window[callback];
+    script.remove();
+
+    if (!data.audio) {
+      document.getElementById("status").textContent =
+        "● VOICE ERROR";
+      return;
+    }
+
+    aviosAudio = new Audio(
+      "data:audio/mpeg;base64," + data.audio
+    );
+
+    aviosAudio.onended = () => {
+      document.getElementById("status").textContent =
+        "● AVIOS SYSTEM READY";
+    };
+
+    aviosAudio.onerror = () => {
+      document.getElementById("status").textContent =
+        "● AUDIO ERROR";
+    };
+
+    aviosAudio.play().catch(() => {
+      document.getElementById("status").textContent =
+        "● TAP SCREEN TO ENABLE AUDIO";
+    });
+
     document.getElementById("status").textContent =
       "● AVIOS SPEAKING";
   };
 
-  u.onend = () => {
+  script.onerror = () => {
+    if (finished) return;
+    finished = true;
+
+    delete window[callback];
+    script.remove();
+
     document.getElementById("status").textContent =
-      "● AVIOS SYSTEM READY";
+      "● VOICE CONNECTION ERROR";
   };
 
-  u.onerror = () => {
-    document.getElementById("status").textContent =
-      "● VOICE ERROR";
-  };
+  script.src =
+    AVIOS_URL +
+    "?action=voice" +
+    "&text=" + encodeURIComponent(text) +
+    "&callback=" + callback;
 
-  speechSynthesis.speak(u);
+  document.body.appendChild(script);
 }
 
 function send(){
