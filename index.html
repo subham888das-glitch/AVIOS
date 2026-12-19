@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070d">
+<title>A.V.I.O.S</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#02070d;color:#dffaff;font-family:Arial;overflow:hidden}
+#app{height:100dvh;display:grid;grid-template-columns:220px 1fr;grid-template-rows:68px 1fr;gap:10px;padding:10px;background:radial-gradient(ellipse at center,#08243a,#02070d 72%)}
+header{grid-column:1/-1;border:1px solid #15516b;border-radius:10px;background:#03121e;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.logo{font-size:23px;font-weight:bold;letter-spacing:5px;color:#55eaff;text-shadow:0 0 15px #00cfff}
+.sub{font-size:9px;letter-spacing:2px;color:#79a9bb;margin-top:5px}
+aside{border:1px solid #15516b;border-radius:10px;background:#03121e;padding:12px;overflow:auto}
+h4{font-size:9px;color:#55eaff;letter-spacing:2px}
+button{background:#08243a;color:#bdf5ff;border:1px solid #24718e;border-radius:8px;padding:10px;cursor:pointer}
+.nav{width:100%;display:block;text-align:left;margin:7px 0;font-size:11px}
+main{min-height:0;display:grid;grid-template-rows:minmax(230px,1fr) auto;gap:10px}
+.stage{position:relative;border:1px solid #12445c;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle,#07304b55,transparent 60%)}
+#orb{width:min(65vh,550px,85%);height:min(65vh,550px,85%);filter:drop-shadow(0 0 22px #00bfff)}
+.clock{position:absolute;top:15px;left:50%;transform:translateX(-50%);text-align:center;border:1px solid #15516b;padding:8px 22px;border-radius:8px;background:#03121e}
+#time{font: bold 23px monospace;letter-spacing:4px;color:#9cf4ff}
+#date{font-size:8px;color:#79a9bb;margin-top:4px}
+.status{position:absolute;bottom:18px;color:#55eaff;font-size:10px;letter-spacing:3px}
+.chatpanel{border:1px solid #15516b;border-radius:10px;background:#041827;padding:10px;display:grid;grid-template-rows:minmax(90px,160px) auto auto;gap:8px}
+#chat{overflow:auto}
+.msg{padding:10px;margin:6px 0;border-radius:8px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#0a3044}.user{background:#12434b;text-align:right}
+.composer{display:flex;gap:7px}
+input{min-width:0;flex:1;background:#061522;color:white;border:1px solid #24718e;border-radius:8px;padding:12px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font-size:11px;padding:8px}
+#fileInput{display:none}
+footer{text-align:center;color:#47788d;font-size:8px;letter-spacing:2px}
+@media(max-width:760px){
+#app{grid-template-columns:1fr;grid-template-rows:58px 1fr;padding:6px;gap:6px}
+aside{display:none}
+main{grid-row:2;grid-template-rows:minmax(210px,1fr) auto}
+.logo{font-size:17px}
+#orb{width:min(68vw,340px);height:min(68vw,340px)}
+#time{font-size:18px}
+.chatpanel{grid-template-rows:minmax(90px,20vh) auto auto}
+.tools button{padding:7px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div><div class="logo">A.V.I.O.S</div><div class="sub">ADVANCED VIRTUAL INTELLIGENCE</div></div>
+<div style="font-size:10px;color:#55eaff">● SYSTEM ONLINE</div>
+</header>
+
+<aside>
+<h4>COMMAND CENTER</h4>
+<button class="nav" onclick="showHistory()">◷ CHAT HISTORY</button>
+<button class="nav" onclick="alert('Smart Memory is connected to Google Sheets.')">▣ SMART MEMORY</button>
+<button class="nav" onclick="listen()">🎙 VOICE COMMAND</button>
+<button class="nav" onclick="document.getElementById('fileInput').click()">▤ FILE MANAGER</button>
+<button class="nav" onclick="cameraOptions()">◎ CAMERA / SCREEN</button>
+<h4>SYSTEM</h4>
+<button class="nav" onclick="alert('AVIOS Personal AI System')">⚙ SETTINGS</button>
+<p style="font-size:9px;color:#6995a8">CREATOR: SUBHAM DAS<br>AVIOS UI VERSION 2.0</p>
+</aside>
+
+<main>
+<section class="stage">
+<div class="clock"><div id="time">00:00:00</div><div id="date">SYSTEM TIME</div></div>
+<svg id="orb" viewBox="0 0 400 400">
+<defs>
+<radialGradient id="core"><stop stop-color="#d8ffff"/><stop offset=".15" stop-color="#27dcff"/><stop offset=".5" stop-color="#0875ad" stop-opacity=".5"/><stop offset="1" stop-color="#00101d" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="200" cy="200" r="115" fill="none" stroke="#168cc5" stroke-dasharray="3 7"/>
+<circle cx="200" cy="200" r="145" fill="none" stroke="#126b9c" stroke-dasharray="2 9"/>
+<circle cx="200" cy="200" r="95" fill="url(#core)">
+<animate attributeName="r" values="85;105;85" dur="3s" repeatCount="indefinite"/>
+</circle>
+<g id="rings" fill="none" stroke="#55dfff" opacity=".65">
+<ellipse cx="200" cy="200" rx="150" ry="65" transform="rotate(35 200 200)"/>
+<ellipse cx="200" cy="200" rx="150" ry="65" transform="rotate(-35 200 200)"/>
+<circle cx="200" cy="200" r="65"/>
+</g>
+<text x="200" y="210" text-anchor="middle" fill="#e5ffff" font-size="28" font-weight="bold">A</text>
+</svg>
+<div class="status" id="status">● AVIOS SYSTEM READY</div>
+</section>
+
+<section class="chatpanel">
+<div id="chat"><div class="msg bot">AVIOS: Good day, Sir. Your personal AI assistant is ready. How may I assist you?</div></div>
+<div class="composer">
+<input id="message" placeholder="Message AVIOS, Sir..." onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">➤</button>
+</div>
+<div class="tools">
+<button onclick="document.getElementById('fileInput').click()">📎 Files</button>
+<button onclick="cameraOptions()">📷 Camera</button>
+<button onclick="shareScreen()">▣ Screen Share</button>
+<button onclick="listen()">🎙 Mic</button>
+<button onclick="clearChat()">Clear</button>
+</div>
+<input id="fileInput" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx">
+<footer>AVIOS PROJECT • PERSONAL AI COMMAND CENTER</footer>
+</section>
+</main>
+</div>
+
+<script>
+const AVIOS_URL="https://script.google.com/macros/s/AKfycbzkpPT3rVAGk0ZlSsct4YW9S9mKpt2hjmS7O6heWjY_6oGewuDV3t0bhufizegoOnDa0Q/exec";
+let chatHistory=[],busy=false,requestNo=0;
+
+function clock(){
+ const d=new Date();
+ document.getElementById("time").textContent=d.toLocaleTimeString("en-GB");
+ document.getElementById("date").textContent=d.toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+}
+clock();setInterval(clock,1000);
+
+function add(text,type){
+ const el=document.createElement("div");
+ el.className="msg "+type;el.textContent=text;
+ const chat=document.getElementById("chat");
+ chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+
+  speechSynthesis.cancel();
+
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+
+  const isBengali = /[\u0980-\u09FF]/.test(text);
+  const isHindi = /[\u0900-\u097F]/.test(text);
+
+  let voice;
+
+  if (isBengali) {
+    voice = voices.find(v => /^bn-IN/i.test(v.lang))
+         || voices.find(v => /^bn/i.test(v.lang));
+  } else if (isHindi) {
+    voice = voices.find(v => /^hi-IN/i.test(v.lang));
+  } else {
+    voice = voices.find(v =>
+      /en-IN/i.test(v.lang) &&
+      /male|rishi|aarav|david|mark/i.test(v.name)
+    ) || voices.find(v => /en-IN/i.test(v.lang))
+      || voices.find(v => /en-US/i.test(v.lang));
+  }
+
+  if (voice) u.voice = voice;
+
+  u.lang = isBengali ? "bn-IN" : isHindi ? "hi-IN" : "en-IN";
+
+  // AVIOS CINEMATIC DEEP VOICE
+  u.pitch = 0.65;
+  u.rate = 0.82;
+  u.volume = 1.0;
+
+  u.onstart = () => {
+    document.getElementById("status").textContent =
+      "● AVIOS SPEAKING";
+  };
+
+  u.onend = () => {
+    document.getElementById("status").textContent =
+      "● AVIOS SYSTEM READY";
+  };
+
+  u.onerror = () => {
+    document.getElementById("status").textContent =
+      "● VOICE ERROR";
+  };
+
+  speechSynthesis.speak(u);
+}
+
+function send(){
+ if(busy)return;
+ const input=document.getElementById("message");
+ const text=input.value.trim();if(!text)return;
+ add("You: "+text,"user");input.value="";
+ chatHistory.push({role:"user",text});chatHistory=chatHistory.slice(-8);
+ busy=true;document.getElementById("status").textContent="● AVIOS THINKING";
+ const pending=add("AVIOS: Processing your request, Sir...","bot");
+ const callback="aviosResponse"+(++requestNo);
+ let done=false;const script=document.createElement("script");
+ window[callback]=data=>{
+  if(done)return;done=true;delete window[callback];script.remove();busy=false;
+  if(data.error){pending.textContent="AVIOS: "+data.error;document.getElementById("status").textContent="● CONNECTION ERROR";return}
+  const reply=data.reply||"I could not generate a response.";
+  pending.textContent="AVIOS: "+reply;
+  chatHistory.push({role:"model",text:reply});chatHistory=chatHistory.slice(-8);
+  document.getElementById("status").textContent="● AVIOS SYSTEM READY";speak(reply);
+ };
+ script.onerror=()=>{
+  if(done)return;done=true;delete window[callback];script.remove();busy=false;
+  pending.textContent="AVIOS: Connection error, Sir. Please try again.";
+  document.getElementById("status").textContent="● CONNECTION ERROR";
+ };
+ script.src=AVIOS_URL+"?message="+encodeURIComponent(text)+"&history="+encodeURIComponent(JSON.stringify(chatHistory))+"&callback="+callback;
+ document.body.appendChild(script);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){document.getElementById("status").textContent="● VOICE NOT SUPPORTED";return}
+ const rec=new SR();rec.lang="en-IN";rec.interimResults=false;
+ rec.onstart=()=>document.getElementById("status").textContent="● AVIOS LISTENING";
+ rec.onresult=e=>{document.getElementById("message").value=e.results[0][0].transcript;send()};
+ rec.onerror=()=>document.getElementById("status").textContent="● MICROPHONE ERROR";
+ rec.onend=()=>{if(!busy)document.getElementById("status").textContent="● AVIOS SYSTEM READY"};
+ rec.start();
+}
+
+function clearChat(){document.getElementById("chat").innerHTML="";chatHistory=[];add("AVIOS: Ready when you are, Sir.","bot")}
+function showHistory(){alert("This screen currently shows the active conversation only. Permanent Google Sheets history browsing needs a separate backend feature.")}
+function cameraOptions(){
+ const choice=prompt("Enter 1 for Camera or 2 for Screen Share");
+ if(choice==="1")openCamera();
+ if(choice==="2")shareScreen();
+}
+async function openCamera(){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:true});
+  const w=window.open("","_blank");
+  if(w){const v=w.document.createElement("video");v.autoplay=true;v.srcObject=stream;v.style="width:100%";w.document.body.appendChild(v)}
+  else alert("Camera is active, but this browser blocked the preview window.");
+ }catch(e){alert("Camera permission unavailable: "+e.message)}
+}
+async function shareScreen(){
+ try{
+  if(!navigator.mediaDevices.getDisplayMedia)throw new Error("Screen sharing is not supported in this browser.");
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+  alert("Screen sharing started. Stop it using your device/browser sharing controls.");
+  stream.getVideoTracks()[0].onended=()=>{};
+ }catch(e){alert("Screen share unavailable: "+e.message)}
+}
+</script>
+</body>
+</html>
